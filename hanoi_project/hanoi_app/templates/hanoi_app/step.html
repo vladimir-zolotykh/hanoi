@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Tower of Hanoi Progress</title>
+        <style>
+         .peg { display:inline-block; width:100px; min-height:200px; border:1px solid black; vertical-align:top; margin:10px; }
+         .disk { background:lightblue; margin:2px; text-align:center; }
+        </style>
+    </head>
+    <body>
+        <h1>Tower of Hanoi with {{ n }} disks</h1>
+        <h2>Move {{ move_index }} of {{ total_moves }}</h2>
+
+        <div id="pegs">
+            {% for peg, disks in pegs.items %}
+            <div class="peg">
+                {% for disk in disks reversed %}
+                <div class="disk" style="width:{% widthratio disk 1 15 %}px">{{ disk }}</div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if next_index %}
+        <form method="get" action="{% url 'step' next_index %}">
+            <button type="submit">Next Move</button>
+        </form>
+        {% else %}
+        <p>All moves completed!</p>
+        {% endif %}
+
+        <form method="get" action="{% url 'index' %}">
+            <button type="submit">Play Again</button>
+        </form>
+    </body>
+</html>

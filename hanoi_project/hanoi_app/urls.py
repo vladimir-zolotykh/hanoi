@@ -3,5 +3,6 @@ from . import views
 
 urlpatterns = [
     path("", views.index, name="index"),
-    path("move/", views.move, name="move"),
+    path("play/", views.play, name="play"),
+    path("step/<int:move_index>/", views.step, name="step"),
 ]

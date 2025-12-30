@@ -10,37 +10,32 @@ def index(request):
         moves = hanoi_moves(n)
         request.session["moves"] = moves
         request.session["n"] = n
-        request.session["step"] = 0
-        request.session["performed_steps"] = 0  # NEW counter
-        request.session["pegs"] = {"A": list(range(n, 0, -1)), "B": [], "C": []}
-        return redirect("move")
+        return redirect("step", move_index=0)
     return render(request, "hanoi_app/index.html")
 
 
-def move(request):
+def play(request):
+    # legacy entry point, redirect to step 0
+    return redirect("step", move_index=0)
+
+
+def step(request, move_index):
     moves = request.session.get("moves", [])
-    step = request.session.get("step", 0)
-    performed_steps = request.session.get("performed_steps", 0)
-    pegs = request.session.get("pegs", {"A": [], "B": [], "C": []})
     n = request.session.get("n", 3)
 
-    if step >= len(moves):
-        return redirect("done")
+    # initialize pegs
+    pegs = {"A": list(range(n, 0, -1)), "B": [], "C": []}
 
-    src, tgt = moves[step]
-    disk = pegs[src].pop()
-    pegs[tgt].append(disk)
-    request.session["pegs"] = pegs
-    request.session["step"] = step + 1
-    request.session["performed_steps"] = performed_steps + 1  # increment
+    # apply moves up to move_index
+    for i in range(move_index):
+        src, tgt = moves[i]
+        pegs[tgt].append(pegs[src].pop())
 
-    return render(
-        request,
-        "hanoi_app/move.html",
-        {"pegs": pegs, "n": n, "performed_steps": performed_steps + 1},
-    )
-
-
-def done(request):
-    performed_steps = request.session.get("performed_steps", 0)
-    return render(request, "hanoi_app/done.html", {"performed_steps": performed_steps})
+    context = {
+        "n": n,
+        "pegs": pegs,
+        "move_index": move_index,
+        "total_moves": len(moves),
+        "next_index": move_index + 1 if move_index < len(moves) else None,
+    }
+    return render(request, "hanoi_app/step.html", context)
