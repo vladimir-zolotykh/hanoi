@@ -1,0 +1,14 @@
+<body>
+    <h1>Tower of Hanoi with {{ n }} disks</h1>
+    <p>Performed steps: {{ performed_steps }}</p>   <!-- NEW -->
+    <div id="pegs">
+        {% for name, disks in pegs.items %}
+        <div class="peg">
+            <h3>{{ name }}</h3>
+            {% for d in disks reversed %}
+            <div class="disk" style="width:{{ d|add:10 }}px">{{ d }}</div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+</body>
