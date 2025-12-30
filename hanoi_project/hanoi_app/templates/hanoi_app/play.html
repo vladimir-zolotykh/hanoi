@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Solving Tower of Hanoi</title>
+        <style>
+         .peg { display:inline-block; width:100px; min-height:200px; border:1px solid black; vertical-align:top; margin:10px; }
+         .disk { background:lightblue; margin:2px; text-align:center; }
+        </style>
+    </head>
+    <body>
+        <h1>Tower of Hanoi with {{ n }} disks</h1>
+        <div id="pegs">
+            <div class="peg" id="A"></div>
+            <div class="peg" id="B"></div>
+            <div class="peg" id="C"></div>
+        </div>
+
+        <button onclick="location.href='/'">Play Again</button>
+
+        <script>
+         const moves = {{ moves|safe }};
+         const n = {{ n }};
+         const pegs = {A:[], B:[], C:[]};
+         for (let i=n; i>=1; i--) pegs.A.push(i);
+
+         function render() {
+             for (let peg of ["A","B","C"]) {
+                 const div = document.getElementById(peg);
+                 div.innerHTML = "";
+                 for (let disk of pegs[peg].slice().reverse()) {
+                     const d = document.createElement("div");
+                     d.className = "disk";
+                     d.style.width = (disk*15)+"px";
+                     d.textContent = disk;
+                     div.appendChild(d);
+                 }
+             }
+         }
+
+         let step = 0;
+         render();
+         function nextMove() {
+             if (step >= moves.length) return;
+             const [src, tgt] = moves[step];
+             pegs[tgt].push(pegs[src].pop());
+             render();
+             step++;
+             if (step < moves.length) setTimeout(nextMove, 1000);
+         }
+         setTimeout(nextMove, 1000);
+        </script>
+    </body>
+</html>
